@@ -11,6 +11,7 @@ const taxonomyRoutes = require("./routes/taxonomyRoutes");
 const publicRoutes = require("./routes/publicRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
+const connectDB = require("./config/db");
 
 const app = express();
 
@@ -25,6 +26,15 @@ app.use("/uploads", express.static(path.join(process.cwd(), "backend", "uploads"
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, message: "API is healthy" });
+});
+
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.use("/api/auth", authRoutes);
